@@ -24,7 +24,7 @@ function TopBar () {
       <AppBar className="topbar-appBar" position="absolute">
         <Toolbar>
           <Typography variant="h5" color="inherit">
-            Duong Quang Hao
+            Nguyen Cong Hai
           </Typography>
 
           <Box sx={{ flexGrow: 1 }} />
