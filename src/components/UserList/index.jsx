@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Divider,
@@ -9,36 +9,49 @@ import {
 } from "@mui/material";
 
 import "./styles.css";
-import models from "../../modelData/models";
+import fetchModel from "../../lib/fetchModelData";
 
-/**
- * Define UserList, a React component of Project 4.
- */
-function UserList () {
-    const users = models.userListModel();
-    return (
-      <div>
-        <Typography variant="body1">
-          This is the user list, which takes up 3/12 of the window. You might
-          choose to use <a href="https://mui.com/components/lists/">Lists</a>{" "}
-          and <a href="https://mui.com/components/dividers/">Dividers</a> to
-          display your users like so:
-        </Typography>
-        <List component="nav">
-          {users.map((item) => (
-            <>
-              <ListItem component={Link} to={`/users/${item._id}`}>
-                      <ListItemText primary={item.first_name}/>
-              </ListItem>
-              <Divider />
-            </>
-          ))}
-        </List>
-        <Typography variant="body1">
-          The model comes in from models.userListModel()
-        </Typography>
-      </div>
-    );
+function UserList() {
+  const [users, setUsers] = useState([]);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    let mounted = true;
+    fetchModel("/user/list")
+      .then((data) => {
+        if (mounted) setUsers(data);
+      })
+      .catch((err) => {
+        console.error(err);
+        setError("Unable to load users");
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  if (error) {
+    return <Typography color="error">{error}</Typography>;
+  }
+
+  return (
+    <div style={{ padding: "10px" }}>
+      <Typography variant="h6" style={{ marginBottom: "10px" }}>
+        Users
+      </Typography>
+
+      <List component="nav">
+        {users.map((user) => (
+          <React.Fragment key={user._id}>
+            <ListItem button component={Link} to={`/users/${user._id}`}>
+              <ListItemText primary={`${user.first_name} ${user.last_name}`} />
+            </ListItem>
+            <Divider />
+          </React.Fragment>
+        ))}
+      </List>
+    </div>
+  );
 }
 
 export default UserList;

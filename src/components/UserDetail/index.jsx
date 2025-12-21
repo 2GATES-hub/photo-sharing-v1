@@ -1,26 +1,66 @@
-import React from "react";
-import {Typography} from "@mui/material";
-
+import React, { useEffect, useState } from "react";
+import { Typography, Paper, Link as MuiLink } from "@mui/material";
+import { Link, useParams } from "react-router-dom";
 import "./styles.css";
-import {useParams} from "react-router-dom";
-import models from "../../modelData/models";
+import fetchModel from "../../lib/fetchModelData";
 
-/**
- * Define UserDetail, a React component of Project 4.
- */
 function UserDetail() {
-    const user = useParams();
-    const userModel = models.userModel(user.userId);
+  const { userId } = useParams();
+  const [user, setUser] = useState(null);
+  const [err, setErr] = useState(null);
+
+  useEffect(() => {
+    let mounted = true;
+    if (!userId) return;
+    fetchModel(`/user/${userId}`)
+      .then((data) => {
+        if (mounted) setUser(data);
+      })
+      .catch((e) => {
+        console.error(e);
+        setErr("Failed to load user");
+      });
+    return () => (mounted = false);
+  }, [userId]);
+
+  if (err) {
     return (
-        <>
-          <p>ID: { userModel._id }</p>
-          <p>First Name: { userModel.first_name }</p>
-          <p>Last Name: { userModel.last_name }</p>
-          <p>Location: { userModel.location }</p>
-          <p>Description: { userModel.description }</p>
-          <p>Occupation: { userModel.occupation }</p>
-        </>
+      <Typography variant="h6" color="error">
+        {err}
+      </Typography>
     );
+  }
+
+  if (!user) {
+    return <Typography>Loading...</Typography>;
+  }
+
+  return (
+    <Paper style={{ padding: "16px" }}>
+      <Typography variant="h4" gutterBottom>
+        {user.first_name} {user.last_name}
+      </Typography>
+
+      <Typography variant="body1">
+        <strong>Location:</strong> {user.location}
+      </Typography>
+      <Typography variant="body1">
+        <strong>Occupation:</strong> {user.occupation}
+      </Typography>
+      <Typography variant="body1" style={{ marginBottom: "10px" }}>
+        <strong>Description:</strong> {user.description}
+      </Typography>
+
+      <MuiLink
+        component={Link}
+        to={`/photos/${user._id}`}
+        underline="hover"
+        variant="h6"
+      >
+        View Photos
+      </MuiLink>
+    </Paper>
+  );
 }
 
 export default UserDetail;
